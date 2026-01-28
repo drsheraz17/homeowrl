@@ -1,0 +1,99 @@
+import re
+from datetime import datetime
+from colorama import Fore, Style, init
+
+init(autoreset=True)
+
+# ---------------------------
+# Memory (simple session memory)
+# ---------------------------
+memory = {
+    "name": None
+}
+
+# ---------------------------
+# Helper functions
+# ---------------------------
+def greet():
+    return Fore.CYAN + "Hello! I am a rule-based chatbot. How can I help you today?"
+
+def farewell():
+    return Fore.CYAN + "Goodbye. It was nice talking to you."
+
+def set_name(user_input):
+    match = re.search(r"my name is (\w+)", user_input)
+    if match:
+        memory["name"] = match.group(1)
+        return Fore.GREEN + f"Nice to meet you, {memory['name']}."
+    return None
+
+def get_time(user_input):
+    cities = {
+        "karachi": "Asia/Karachi",
+        "london": "Europe/London",
+        "new york": "America/New_York"
+    }
+    for city in cities:
+        if city in user_input:
+            now = datetime.now()
+            return Fore.YELLOW + f"The current time in {city.title()} is {now.strftime('%H:%M:%S')}."
+    return Fore.YELLOW + "Please specify a city (e.g., Karachi, London, New York)."
+
+def get_weather(user_input):
+    if "weather" in user_input:
+        return Fore.BLUE + "Today's weather is sunny with a moderate temperature (simulated)."
+    return None
+
+def get_news(user_input):
+    if "news" in user_input:
+        return Fore.MAGENTA + "Top headline: Scientists continue exploring innovative health solutions (simulated)."
+    return None
+
+def default_response():
+    return Fore.RED + "I did not understand that. Could you please rephrase?"
+
+# ---------------------------
+# Main chatbot logic
+# ---------------------------
+def chatbot_response(user_input):
+    user_input = user_input.lower()
+
+    if re.search(r"\b(bye|exit|quit)\b", user_input):
+        return farewell(), True
+
+    name_response = set_name(user_input)
+    if name_response:
+        return name_response, False
+
+    if "time" in user_input:
+        return get_time(user_input), False
+
+    weather_response = get_weather(user_input)
+    if weather_response:
+        return weather_response, False
+
+    news_response = get_news(user_input)
+    if news_response:
+        return news_response, False
+
+    if "hello" in user_input or "hi" in user_input:
+        if memory["name"]:
+            return Fore.CYAN + f"Hello again, {memory['name']}!", False
+        return greet(), False
+
+    return default_response(), False
+
+# ---------------------------
+# Run chatbot
+# ---------------------------
+def run_chatbot():
+    print(greet())
+    while True:
+        user_input = input(Style.BRIGHT + "You: ")
+        response, should_exit = chatbot_response(user_input)
+        print(Style.BRIGHT + "Bot:", response)
+        if should_exit:
+            break
+
+if __name__ == "__main__":
+    run_chatbot()
